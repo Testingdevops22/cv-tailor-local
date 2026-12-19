@@ -186,13 +186,28 @@ Future<File> buildCvPdf(Job job) async {
 /// Opens the phone's mail app with the email written and the CV attached. You press Send there.
 Future<void> openEmail(Job job, String to) async {
   final pdf = await buildCvPdf(job);
-  await FlutterEmailSender.send(Email(
-    subject: job.drafts?['email_subject'] ?? '',
-    body: job.drafts?['email_body'] ?? '',
-    recipients: to.isEmpty ? [] : [to],
-    attachmentPaths: [pdf.path],
-    isHTML: false,
-  ));
+  final subject = job.drafts?['email_subject'] ?? '';
+  final body = job.drafts?['email_body'] ?? '';
+  try {
+    await FlutterEmailSender.send(Email(
+      subject: subject,
+      body: body,
+      recipients: to.isEmpty ? [] : [to],
+      attachmentPaths: [pdf.path],
+      isHTML: false,
+    ));
+  } catch (_) {
+    // On iPhone this fails when Apple Mail has no account. Hand the CV and the email
+    // text to the share sheet instead, so Gmail or Outlook can send it. Nothing is sent
+    // until you press Send in that app.
+    if (!Platform.isIOS) rethrow;
+    final text = [if (to.isNotEmpty) 'To: $to', if (subject.isNotEmpty) 'Subject: $subject', '', body].join('\n');
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile(pdf.path, mimeType: 'application/pdf')],
+      subject: subject,
+      text: text,
+    ));
+  }
 }
 
 /// Shares the CV PDF to any app (Gmail, WhatsApp, Drive, a portal's upload).

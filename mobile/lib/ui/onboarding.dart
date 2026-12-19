@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -170,12 +172,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const Text('CV Tailor turns a job post into a tailored CV and application drafts. Choose how it writes. '
             'You can change this any time in Settings.'),
         const SizedBox(height: 16),
-        _option('local', Icons.phone_android, 'Free, on this phone (no subscription)', [
+        _option('local', Platform.isIOS ? Icons.phone_iphone : Icons.phone_android, 'Free, on this phone (no subscription)', [
           'No account, no key, no cost.',
           'Works offline after a one-time $localModelSizeGb download (use Wi-Fi).',
           'Nothing leaves your phone.',
           'Simpler writing; keeps your CV wording and reorders it for each job.',
-          'Needs Android 11 or newer and a recent phone.',
+          if (Platform.isIOS)
+            'Needs a recent iPhone with 8 GB memory (iPhone 15 Pro or newer). If the app closes while writing, pick another option in Settings.'
+          else
+            'Needs Android 11 or newer and a recent phone.',
         ]),
         const SizedBox(height: 10),
         _option('claude', Icons.workspace_premium, 'Connect your paid AI (best writing)', [

@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -25,9 +27,11 @@ class HomeScreen extends StatelessWidget {
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const ListTile(
-              title: Text('Add a job'),
-              subtitle: Text('Tip: from LinkedIn, Naukri or Photos, tap Share and pick CV Tailor.')),
+          ListTile(
+              title: const Text('Add a job'),
+              subtitle: Text(Platform.isAndroid
+                  ? 'Tip: from LinkedIn, Naukri or Photos, tap Share and pick CV Tailor.'
+                  : 'Tip: take a screenshot of the job, or copy its link, then add it here.')),
           ListTile(leading: const Icon(Icons.image), title: const Text('Screenshot'), onTap: () => Navigator.pop(c, 'image')),
           ListTile(leading: const Icon(Icons.link), title: const Text('Link'), onTap: () => Navigator.pop(c, 'url')),
           ListTile(leading: const Icon(Icons.notes), title: const Text('Paste text'), onTap: () => Navigator.pop(c, 'text')),
@@ -79,11 +83,13 @@ class HomeScreen extends StatelessWidget {
           floatingActionButton: FloatingActionButton.extended(
               onPressed: () => _newJob(context), icon: const Icon(Icons.add), label: const Text('New job')),
           body: app.jobs.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                  padding: EdgeInsets.all(32),
+                  padding: const EdgeInsets.all(32),
                   child: Text(
-                    'No jobs yet.\n\nShare a job screenshot or link to CV Tailor from any app, or tap New job.',
+                    Platform.isAndroid
+                        ? 'No jobs yet.\n\nShare a job screenshot or link to CV Tailor from any app, or tap New job.'
+                        : 'No jobs yet.\n\nTap New job and pick a screenshot of the job, or paste its link.',
                     textAlign: TextAlign.center,
                   ),
                 ))

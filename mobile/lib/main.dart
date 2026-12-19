@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -35,11 +36,15 @@ class _CvTailorAppState extends State<CvTailorApp> {
       setState(() => _loadError = '$e');
     });
     initLocalAi().catchError((Object _) {}); // free mode loads lazily if this fails now
-    _sub = ReceiveSharingIntent.instance.getMediaStream().listen(_onShared, onError: (_) {});
-    ReceiveSharingIntent.instance.getInitialMedia().then((files) {
-      _onShared(files);
-      ReceiveSharingIntent.instance.reset();
-    });
+    // Sharing into the app from other apps is Android only. On iPhone it needs a share
+    // extension, which a free Apple account can't sign, so jobs are added inside the app.
+    if (Platform.isAndroid) {
+      _sub = ReceiveSharingIntent.instance.getMediaStream().listen(_onShared, onError: (_) {});
+      ReceiveSharingIntent.instance.getInitialMedia().then((files) {
+        _onShared(files);
+        ReceiveSharingIntent.instance.reset();
+      });
+    }
   }
 
   @override

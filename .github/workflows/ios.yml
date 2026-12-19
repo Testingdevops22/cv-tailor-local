@@ -1,0 +1,57 @@
+name: iPhone app
+
+# Builds an unsigned iPhone app (.ipa). You install it from your Mac with Sideloadly and
+# your Apple ID, which signs it; with a free Apple ID it runs for 7 days, then reinstall.
+on:
+  push:
+    paths: ["mobile/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create the iOS project
+        run: |
+          flutter create --platforms=ios --org online.innovatict --project-name cv_tailor .
+          rm -f test/widget_test.dart
+          python3 tool/patch_ios.py .
+      - run: flutter pub get
+      - name: Write the Podfile, then patch it
+        run: |
+          flutter build ios --config-only --release --no-codesign
+          python3 tool/patch_ios.py .
+      - name: Build the iPhone app (unsigned)
+        run: flutter build ios --release --no-codesign
+      - name: Package as an .ipa
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry cv-tailor-iphone.ipa Payload
+          ls -lh cv-tailor-iphone.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cv-tailor-iphone
+          path: mobile/cv-tailor-iphone.ipa
+          retention-days: 30
+      - name: Publish the .ipa on the repo's Releases page (main branch only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest cv-tailor-iphone.ipa \
+            --title "CV Tailor for iPhone (latest)" \
+            --notes "Built from ${GITHUB_SHA::7}. Unsigned: install it from your Mac with Sideloadly and your Apple ID (see mobile/README.md). iOS 16 or newer. With a free Apple ID, reinstall every 7 days."
