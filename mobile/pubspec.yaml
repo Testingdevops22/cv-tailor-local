@@ -1,0 +1,35 @@
+name: cv_tailor
+description: CV Tailor - share a job post, get a tailored CV and drafts to send. Data stays on your device.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.7.0
+  path_provider: ^2.1.7
+  flutter_secure_storage: ^11.2.0
+  encrypt: ^5.0.3
+  file_picker: ^13.6.3
+  archive: ^4.7.1
+  syncfusion_flutter_pdf: ^36.1.28
+  google_mlkit_text_recognition: ^1.0.3
+  receive_sharing_intent: ^1.9.0
+  pdf: ^3.14.0
+  flutter_email_sender: ^11.2.0
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  flutter_edge_ai: ^2.9.3
+  flutter_edge_ai_litertlm: ^1.24.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
