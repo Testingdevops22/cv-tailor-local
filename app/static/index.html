@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Tailor</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">CV</span> CV Tailor <span class="local">Local only · nothing sends without you</span></div>
+  <nav>
+    <button data-view="jobs" class="active">Jobs</button>
+    <button data-view="new">New job</button>
+    <button data-view="cv">Master CV</button>
+    <button data-view="profile">Profile</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+</header>
+<div id="banner" class="banner hidden"></div>
+<main>
+
+<section id="view-jobs" class="view">
+  <div class="row between"><h1>Your applications</h1><button class="primary" data-go="new">+ New job</button></div>
+  <div id="setup-hint" class="card hint hidden"></div>
+  <table class="jobs"><thead><tr><th>Role</th><th>Company</th><th>Fit</th><th>Status</th><th>Follow-up</th><th>Added</th></tr></thead>
+  <tbody id="jobs-body"></tbody></table>
+  <p id="jobs-empty" class="muted hidden">No jobs yet. Add one from a screenshot, a link or pasted text.</p>
+</section>
+
+<section id="view-new" class="view hidden">
+  <h1>New job</h1>
+  <div class="grid3">
+    <div class="card drop" id="drop">
+      <h3>Screenshot</h3>
+      <p class="muted">Drag a screenshot here, paste one with ⌘V, or pick a file.</p>
+      <input type="file" id="img" accept="image/*">
+      <img id="preview" class="hidden" alt="Screenshot preview">
+    </div>
+    <div class="card">
+      <h3>Link</h3>
+      <p class="muted">Works for most company career pages. LinkedIn and Naukri usually need a screenshot.</p>
+      <input type="url" id="url" placeholder="https://careers.example.com/job/123">
+    </div>
+    <div class="card">
+      <h3>Pasted text</h3>
+      <textarea id="jdtext" rows="8" placeholder="Paste the full job description"></textarea>
+    </div>
+  </div>
+  <div class="row"><button class="primary" id="add-job">Read job and score fit</button><span id="add-status" class="muted"></span></div>
+</section>
+
+<section id="view-job" class="view hidden">
+  <div class="row between">
+    <div><h1 id="j-title"></h1><div class="muted" id="j-sub"></div></div>
+    <div class="row"><span id="j-fit" class="pill"></span>
+      <select id="j-status"></select></div>
+  </div>
+  <div class="row actions">
+    <button class="primary" id="j-tailor">Tailor CV and drafts</button>
+    <button id="j-save" class="hidden">Save edits</button>
+    <button id="j-docx" class="hidden">Word file</button>
+    <button id="j-pdf" class="hidden">PDF</button>
+    <button id="j-mail" class="hidden">Open email draft</button>
+    <button id="j-applied" class="hidden">I applied</button>
+    <span id="j-busy" class="muted"></span>
+    <span class="spacer"></span>
+    <button class="ghost danger" id="j-delete">Delete</button>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Fit</h3><div id="j-fitbox"></div></div>
+    <div class="card"><h3>Check before sending</h3><div id="j-flags"><p class="muted">Tailor first. Anything in the new CV that your master CV doesn't show will be listed here.</p></div></div>
+  </div>
+  <div class="tabs" id="j-tabs">
+    <button data-tab="cv" class="active">CV</button><button data-tab="email">Email</button>
+    <button data-tab="cover">Cover note</button><button data-tab="linkedin">LinkedIn note</button>
+    <button data-tab="form">Form answers</button><button data-tab="jd">Job post</button>
+  </div>
+  <div class="tab" id="tab-cv">
+    <div class="grid2">
+      <div><h4>What changed from your master CV</h4><div id="j-diff" class="diff"></div></div>
+      <div><h4>Tailored CV <small class="muted">(edit freely; name and contact line are added on export)</small></h4>
+        <input id="d-cv_title" placeholder="Title line"><textarea id="d-cv" rows="28"></textarea></div>
+    </div>
+  </div>
+  <div class="tab hidden" id="tab-email">
+    <label>To <select id="d-to"></select></label>
+    <label>Subject <input id="d-email_subject"></label>
+    <textarea id="d-email_body" rows="16"></textarea>
+    <p class="muted">"Open email draft" opens it in your Mail app. Attach the PDF or Word file from the Documents/CVTailor folder, check it and press Send yourself.</p>
+  </div>
+  <div class="tab hidden" id="tab-cover"><textarea id="d-cover_note" rows="16"></textarea><button class="copy" data-copy="d-cover_note">Copy</button></div>
+  <div class="tab hidden" id="tab-linkedin"><textarea id="d-linkedin_note" rows="6"></textarea><button class="copy" data-copy="d-linkedin_note">Copy</button></div>
+  <div class="tab hidden" id="tab-form">
+    <h4>Written answers</h4><textarea id="d-form_answers" rows="14"></textarea><button class="copy" data-copy="d-form_answers">Copy</button>
+    <h4>From your profile (filled on your Mac, never sent to the AI)</h4><div id="j-quick" class="quick"></div>
+  </div>
+  <div class="tab hidden" id="tab-jd"><p class="muted" id="j-source"></p><pre id="j-jd" class="jd"></pre></div>
+</section>
+
+<section id="view-cv" class="view hidden">
+  <h1>Master CV</h1>
+  <p class="muted">Your one true CV. Tailored versions only reword and reorder what's here; they never add to it.</p>
+  <div class="row"><input type="file" id="cv-file" accept=".docx,.pdf,.txt,.md"><button id="cv-upload">Import file</button></div>
+  <textarea id="cv-text" rows="30" placeholder="Or paste your full CV here"></textarea>
+  <div class="row"><button class="primary" id="cv-save">Save master CV</button><span id="cv-status" class="muted"></span></div>
+</section>
+
+<section id="view-profile" class="view hidden">
+  <h1>Profile</h1>
+  <p class="muted">Stored encrypted on this Mac. Phone, email, address, birth date and pay are never sent to the AI; the app adds them to files and forms itself.</p>
+  <div class="form" id="profile-form"></div>
+  <div class="row"><button class="primary" id="profile-save">Save profile</button><span id="profile-status" class="muted"></span></div>
+</section>
+
+<section id="view-settings" class="view hidden">
+  <h1>Settings</h1>
+  <div class="card">
+    <h3>AI engine</h3>
+    <label class="radio"><input type="radio" name="backend" value="claude"> Claude Code with your Claude subscription (best writing; sends the job post and your CV without contact details)</label>
+    <label class="radio"><input type="radio" name="backend" value="ollama"> Local model with Ollama (fully offline; simpler writing)</label>
+    <label class="radio"><input type="radio" name="backend" value="off"> Off (fit score and keywords only)</label>
+    <div class="grid2"><label>Claude model <input id="s-claude_model"></label><label>Ollama model <input id="s-ollama_model"></label></div>
+    <div class="row"><button class="primary" id="settings-save">Save settings</button><span id="settings-status" class="muted"></span></div>
+  </div>
+  <div class="card"><h3>This Mac</h3><div id="status-box"></div></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
