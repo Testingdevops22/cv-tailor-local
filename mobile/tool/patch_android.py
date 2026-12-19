@@ -54,6 +54,8 @@ gradle = root / "android/app/build.gradle.kts"
 g = gradle.read_text()
 # The on-phone model runtime (LiteRT) needs Android 11 (API 30) or newer.
 g = re.sub(r"minSdk\s*=\s*[\w.]+", "minSdk = 30", g)
+# receive_sharing_intent 1.9 compiles against Android API 37.
+g = re.sub(r"compileSdk\s*=\s*[\w.]+", "compileSdk = 37", g)
 g = g.replace('applicationId = "online.innovatict.cv_tailor"', 'applicationId = "online.innovatict.cvtailor"')
 gradle.write_text(g)
 print("patched", manifest, gradle)

@@ -115,7 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['How it writes', 'Your CV', 'Your details', engine == 'local' ? 'Free mode' : 'Your AI key'];
+    final titles = ['How it writes', 'Your CV', 'Your details', engine == 'local' ? 'Free mode' : engine == 'app' ? 'Your AI app' : 'Your AI key'];
     return Scaffold(
       appBar: AppBar(
         title: Text('Set up · ${titles[step.clamp(0, 3)]}'),
@@ -128,7 +128,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (step == 0) ..._choiceStep(),
         if (step == 1) ..._cvStep(),
         if (step == 2) ..._profileStep(),
-        if (step >= 3) ...(engine == 'local' ? _localStep() : _keyStep()),
+        if (step >= 3) ...(engine == 'local' ? _localStep() : engine == 'app' ? _appStep() : _keyStep()),
       ])),
     );
   }
@@ -184,6 +184,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Rewrites your CV and messages for each job, in about a minute.',
           'Sends the job post and your CV with phone, email and ID numbers removed.',
         ]),
+        const SizedBox(height: 10),
+        _option('app', Icons.open_in_new, 'Use my Claude or ChatGPT app (your chat subscription)', [
+          'For a Claude or ChatGPT subscription you already have.',
+          'One tap copies the prompt and opens your own app, signed in as you.',
+          'You paste the reply back, and CV Tailor builds the CV, email and answers.',
+          'Phone, email and ID numbers are removed from the prompt.',
+        ]),
         const SizedBox(height: 16),
         FilledButton(onPressed: next, child: const Text('Continue')),
       ];
@@ -233,6 +240,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         FilledButton(
             onPressed: downloadPercent != null && !modelReady ? null : finish,
             child: Text(modelReady ? 'Finish' : 'Finish, download later')),
+      ];
+
+  List<Widget> _appStep() => [
+        const Text('When you tailor a job, CV Tailor copies a ready prompt and opens your Claude or ChatGPT app. '
+            'Paste it into a new chat, send it, copy the whole reply and paste it back into CV Tailor.'),
+        const SizedBox(height: 8),
+        const Text('It runs on your own subscription. Keep your AI app installed and signed in.',
+            style: TextStyle(color: Colors.black54)),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: finish, child: const Text('Finish')),
       ];
 
   List<Widget> _keyStep() => [

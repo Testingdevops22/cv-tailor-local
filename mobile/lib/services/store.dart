@@ -102,7 +102,7 @@ class AppState extends ChangeNotifier {
   List<Job> jobs = [];
   Map<String, String> settings = {'model': 'claude-opus-5-5', 'effort': 'medium', 'engine': 'local'};
 
-  /// 'local' = free on-phone model, 'claude' = your Claude API key.
+  /// 'local' = free on-phone model, 'claude' = your Claude API key, 'app' = your own Claude or ChatGPT app.
   String get engine => settings['engine'] ?? 'local';
   bool hasApiKey = false;
   bool loaded = false;

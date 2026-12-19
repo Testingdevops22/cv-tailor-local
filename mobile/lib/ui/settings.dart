@@ -69,6 +69,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: const Text('Your Claude API key (best writing)'),
           subtitle: const Text('Billed per use by Anthropic. A Claude chat subscription can\'t be connected.'),
         ),
+        RadioListTile<String>(
+          value: 'app',
+          groupValue: engine,
+          onChanged: (v) => setState(() => engine = v!),
+          title: const Text('My Claude or ChatGPT app'),
+          subtitle: const Text('Uses your chat subscription: copy the prompt, paste the reply back.'),
+        ),
         const SizedBox(height: 8),
         Text(app.hasApiKey ? 'Claude API key saved. Enter a new one to replace it.' : 'No Claude API key yet.'),
         const SizedBox(height: 8),

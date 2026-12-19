@@ -74,11 +74,33 @@ Future<Job> tailorJob(Job job) async {
       system: tailorPrompt,
       user: user,
     );
-    final p = parseAnswer(raw);
-    if ((p.drafts['cv'] ?? '').isEmpty) throw AiError('The answer came back in an unexpected shape. Try again.');
-    drafts = p.drafts;
-    jobInfo.addAll(p.job);
+    return applyAnswer(job, raw);
   }
+  return _finish(job, f, drafts, jobInfo);
+}
+
+/// The full prompt for "Open in my AI app": copied to the clipboard and pasted into the person's
+/// own Claude or ChatGPT app, which runs it on their own subscription.
+String buildAppPrompt(Job job) {
+  final f = fit.score(job.jd, app.masterCv);
+  final user = buildUserMessage(app.masterCv, job.jd, f, app.profile);
+  final left = leaks(user, app.profile);
+  if (left.isNotEmpty) {
+    throw AiError('Stopped: private details still present (${left.join(', ')}).');
+  }
+  return '$tailorPrompt\n\n---\n\n$user';
+}
+
+/// Takes the reply from Claude (API or the person's own AI app) and turns it into drafts.
+Future<Job> applyAnswer(Job job, String raw) async {
+  final p = parseAnswer(raw);
+  if ((p.drafts['cv'] ?? '').isEmpty) {
+    throw AiError("That reply doesn't have the CV part. Copy the whole reply from your AI app and paste it again.");
+  }
+  return _finish(job, fit.score(job.jd, app.masterCv), p.drafts, p.job);
+}
+
+Future<Job> _finish(Job job, fit.FitResult f, Map<String, String> drafts, Map<String, String> jobInfo) async {
   drafts['email_body'] = '${(drafts['email_body'] ?? '').trimRight()}\n\n--\n${signature(app.profile)}';
   job
     ..drafts = drafts

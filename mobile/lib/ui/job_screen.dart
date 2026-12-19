@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/tailor.dart';
@@ -24,7 +25,7 @@ class _JobScreenState extends State<JobScreen> {
     super.initState();
     job = app.job(widget.jobId)!;
     _fill();
-    if (widget.autoTailor && job.drafts == null && (app.engine == 'local' || app.hasApiKey)) {
+    if (widget.autoTailor && job.drafts == null && (app.engine != 'claude' || app.hasApiKey)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _tailor());
     }
   }
@@ -50,6 +51,10 @@ class _JobScreenState extends State<JobScreen> {
       );
       if (again != true || !mounted) return;
     }
+    if (app.engine == 'app') {
+      await _viaMyAiApp();
+      return;
+    }
     final label = app.engine == 'local'
         ? 'Writing on your phone (free mode)… this can take a few minutes. Keep the app open.'
         : 'Tailoring your CV and drafts… this takes about a minute.';
@@ -58,6 +63,69 @@ class _JobScreenState extends State<JobScreen> {
       setState(_fill);
       showSnack(context, 'Drafts ready. Check the CV tab and anything flagged before sending.');
     }
+  }
+
+  /// "Open in my AI app": copy the prompt, open the person's own Claude or ChatGPT app,
+  /// then paste the reply back here. It runs on their own subscription.
+  Future<void> _viaMyAiApp() async {
+    String prompt;
+    try {
+      prompt = buildAppPrompt(job);
+    } catch (e) {
+      showSnack(context, '$e', error: true);
+      return;
+    }
+    final reply = TextEditingController();
+    final raw = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (c) => Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(c).viewInsets.bottom + 16),
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            const Text('Use your own AI app', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: navy)),
+            const SizedBox(height: 6),
+            const Text('1. Tap one button: the prompt is copied and your app opens.\n'
+                '2. Paste it into a new chat and send.\n'
+                '3. Copy the whole reply, come back, paste it below.'),
+            const SizedBox(height: 4),
+            const Text('Your phone, email and ID numbers are removed from the prompt.',
+                style: TextStyle(color: Colors.black54)),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                  child: FilledButton.tonal(
+                      onPressed: () => _openAiApp(prompt, 'https://claude.ai/new'), child: const Text('Open Claude'))),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: FilledButton.tonal(
+                      onPressed: () => _openAiApp(prompt, 'https://chatgpt.com/'), child: const Text('Open ChatGPT'))),
+            ]),
+            TextButton(onPressed: () => copyText(c, prompt), child: const Text('Only copy the prompt')),
+            const SizedBox(height: 8),
+            TextField(
+              controller: reply,
+              minLines: 5,
+              maxLines: 10,
+              decoration: const InputDecoration(labelText: 'Paste the reply here', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 10),
+            FilledButton(onPressed: () => Navigator.pop(c, reply.text), child: const Text('Use this reply')),
+          ]),
+        ),
+      ),
+    );
+    if (raw == null || raw.trim().isEmpty || !mounted) return;
+    final ok = await runWithProgress(context, 'Building your drafts…', () => applyAnswer(job, raw));
+    if (ok && mounted) {
+      setState(_fill);
+      showSnack(context, 'Drafts ready. Check the CV tab and anything flagged before sending.');
+    }
+  }
+
+  Future<void> _openAiApp(String prompt, String url) async {
+    await Clipboard.setData(ClipboardData(text: prompt));
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
   Future<void> _saveEdits() async {
