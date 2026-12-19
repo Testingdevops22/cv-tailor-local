@@ -58,4 +58,21 @@ g = re.sub(r"minSdk\s*=\s*[\w.]+", "minSdk = 30", g)
 g = re.sub(r"compileSdk\s*=\s*[\w.]+", "compileSdk = 37", g)
 g = g.replace('applicationId = "online.innovatict.cv_tailor"', 'applicationId = "online.innovatict.cvtailor"')
 gradle.write_text(g)
-print("patched", manifest, gradle)
+# ML Kit's plugin references the Chinese, Devanagari, Japanese and Korean recognisers,
+# which this app doesn't ship (Latin only). Tell R8 that's fine.
+rules = root / "android/app/proguard-rules.pro"
+rules.write_text("""-dontwarn com.google.mlkit.vision.text.chinese.**
+-dontwarn com.google.mlkit.vision.text.devanagari.**
+-dontwarn com.google.mlkit.vision.text.japanese.**
+-dontwarn com.google.mlkit.vision.text.korean.**
+""")
+g = gradle.read_text()
+if "proguard-rules.pro" not in g:
+    g = g.replace(
+        'signingConfig = signingConfigs.getByName("debug")',
+        'signingConfig = signingConfigs.getByName("debug")\n'
+        '            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")',
+        1,
+    )
+    gradle.write_text(g)
+print("patched", manifest, gradle, rules)
